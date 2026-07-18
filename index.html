@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងការលក់ និងប្រាក់ចំណេញហាងខោអាវ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for beautiful analytics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Kantumruy Pro & Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', 'Inter', sans-serif;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0e59a4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0b8b1e;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8046be;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- App Container -->
+    <div class="flex h-screen overflow-hidden w-full">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col justify-between hidden md:flex z-20">
+            <div>
+                <!-- Logo & Brand -->
+                <div class="p-5 flex items-center gap-3 border-b border-slate-800">
+                    <div class="bg-indigo-600 p-2.5 rounded-xl text-white flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                        <i class="fa-solid fa-shirt text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-white text-base leading-tight">ហាងលក់ខោអាវ</h1>
+                        <span class="text-xs text-slate-400">ប្រព័ន្ធគ្រប់គ្រងការលក់</span>
+                    </div>
+                </div>
+
+                <!-- Nav Items -->
+                <nav class="p-4 space-y-1.5">
+                    <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-left text-sm font-medium bg-indigo-600 text-white">
+                        <i class="fa-solid fa-chart-pie text-lg"></i>
+                        <span>ផ្ទាំងគ្រប់គ្រង (Dashboard)</span>
+                    </button>
+                    <button onclick="switchTab('pos')" id="nav-pos" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-left text-sm font-medium hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-cash-register text-lg"></i>
+                        <span>កន្លែងលក់ចេញ (POS)</span>
+                    </button>
+                    <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-left text-sm font-medium hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-boxes-stacked text-lg"></i>
+                        <span>គ្រប់គ្រងស្តុកទំនិញ</span>
+                    </button>
+                    <button onclick="switchTab('history')" id="nav-history" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-left text-sm font-medium hover:bg-slate-800 hover:text-white">
+                        <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+                        <span>ប្រវត្តិនៃការលក់</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Manager Profile at Sidebar Bottom -->
+            <div class="space-y-3">
+                <div class="mx-4 p-3 bg-slate-800/60 rounded-xl flex items-center gap-3 border border-slate-800">
+                    <div class="w-10 h-10 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-sm">
+                        វតី
+                    </div>
+                    <div class="overflow-hidden">
+                        <p class="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">អ្នកគ្រប់គ្រង</p>
+                        <p class="text-sm font-bold text-white truncate">ឡឹក វតី</p>
+                    </div>
+                </div>
+                <!-- Footer Sidebar info -->
+                <div class="p-4 border-t border-slate-800 text-[10px] text-slate-500 text-center">
+                    &copy; ២០២៦ ហាងខោអាវទំនើប
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col overflow-y-auto relative bg-slate-50">
+            
+            <!-- Header Bar -->
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileMenu()" class="md:hidden text-slate-600 hover:text-slate-900 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                    <h2 id="page-title" class="text-xl font-bold text-slate-800">ផ្ទាំងគ្រប់គ្រងទិន្នន័យទូទៅ</h2>
+                </div>
+                
+                <!-- Date Display & Quick Status -->
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full font-medium" id="current-date-el">
+                        ថ្ងៃសៅរ៍ ទី០៤ ខែកក្កដា ឆ្នាំ២០២៦
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md">Online</span>
+                    </div>
+                    
+                    <!-- Manager Header Profile Widget -->
+                    <div class="flex items-center gap-2.5 border-l border-slate-200 pl-4 hidden sm:flex">
+                        <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                            វតី
+                        </div>
+                        <div class="text-left">
+                            <p class="text-[10px] text-slate-400 leading-none">អ្នកគ្រប់គ្រង</p>
+                            <p class="text-xs font-bold text-slate-700">ឡឹក វតី</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Mobile Menu Dropdown -->
+            <div id="mobile-menu" class="hidden md:hidden bg-slate-900 text-slate-300 border-b border-slate-800 p-4 space-y-2 absolute top-[65px] left-0 w-full z-30 shadow-lg">
+                <button onclick="switchTab('dashboard'); toggleMobileMenu()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-left text-sm font-medium hover:bg-slate-800">
+                    <i class="fa-solid fa-chart-pie"></i> ផ្ទាំងគ្រប់គ្រង (Dashboard)
+                </button>
+                <button onclick="switchTab('pos'); toggleMobileMenu()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-left text-sm font-medium hover:bg-slate-800">
+                    <i class="fa-solid fa-cash-register"></i> កន្លែងលក់ចេញ (POS)
+                </button>
+                <button onclick="switchTab('inventory'); toggleMobileMenu()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-left text-sm font-medium hover:bg-slate-800">
+                    <i class="fa-solid fa-boxes-stacked"></i> គ្រប់គ្រងស្តុកទំនិញ
+                </button>
+                <button onclick="switchTab('history'); toggleMobileMenu()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-left text-sm font-medium hover:bg-slate-800">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> ប្រវត្តិនៃការលក់
+                </button>
+            </div>
+
+            <!-- Toast Notification Box -->
+            <div id="toast-box" class="fixed top-20 right-6 z-50 transform translate-x-80 opacity-0 transition-all duration-300 pointer-events-none">
+                <div class="bg-white border-l-4 border-emerald-500 text-slate-800 px-4 py-3 rounded-r-xl shadow-xl flex items-center gap-3 max-w-sm">
+                    <div class="p-1 bg-emerald-500 text-white rounded-full flex items-center justify-center w-7 h-7">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-sm text-slate-900" id="toast-title">ជោគជ័យ!</p>
+                        <p class="text-xs text-slate-500" id="toast-message">ប្រតិបត្តិការបានជោគជ័យ។</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 1: Dashboard Content -->
+            <section id="tab-dashboard" class="p-6 space-y-6">
+                <!-- Stat Cards Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Total Capital Card -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                        <div class="space-y-1">
+                            <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">ដើមទុនទំនិញសរុប</span>
+                            <h3 class="text-2xl font-bold text-slate-800 font-sans" id="stat-total-capital">$0.00</h3>
+                            <p class="text-xs text-slate-400">គិតតាមតម្លៃដើមក្នុងស្តុក</p>
+                        </div>
+                        <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                            <i class="fa-solid fa-vault text-xl"></i>
+                        </div>
+                    </div>
+
+                    <!-- Total Revenue Card -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                        <div class="space-y-1">
+                            <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">លក់ចេញសរុប (Revenue)</span>
+                            <h3 class="text-2xl font-bold text-emerald-600 font-sans" id="stat-total-sales">$0.00</h3>
+                            <p class="text-xs text-emerald-500 flex items-center gap-1">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                                <span>ចំណូលលក់បានទាំងអស់</span>
+                            </p>
+                        </div>
+                        <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                            <i class="fa-solid fa-sack-dollar text-xl"></i>
+                        </div>
+                    </div>
+
+                    <!-- Total Cost sold Card -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                        <div class="space-y-1">
+                            <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">ថ្លៃដើមដែលលក់ចេញ</span>
+                            <h3 class="text-2xl font-bold text-amber-600 font-sans" id="stat-total-cost">$0.00</h3>
+                            <p class="text-xs text-slate-400">ថ្លៃដើមទំនិញដែលបានលក់</p>
+                        </div>
+                        <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
+                            <i class="fa-solid fa-money-bill-transfer text-xl"></i>
+                        </div>
+                    </div>
+
+                    <!-- Total Profit Card -->
+                    <div class="bg-white p-6 rounded-2xl border border-indigo-100 shadow-md shadow-indigo-500/5 flex items-center justify-between">
+                        <div class="space-y-1">
+                            <span class="text-xs font-semibold text-slate-400 tracking-wider uppercase">ប្រាក់ចំណេញសរុប (Profit)</span>
+                            <h3 class="text-2xl font-bold text-indigo-600 font-sans" id="stat-total-profit">$0.00</h3>
+                            <p class="text-xs text-indigo-500 font-semibold" id="stat-profit-margin">កម្រិតចំណេញ៖ 0%</p>
+                        </div>
+                        <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                            <i class="fa-solid fa-chart-line text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart & Summary Analysis -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Chart Column -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm lg:col-span-2">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-bold text-slate-800 text-base">ក្រាហ្វិកប្រៀបធៀប លក់ចេញ VS ប្រាក់ចំណេញ</h3>
+                            <span class="text-xs text-slate-400">ទិន្នន័យចុងក្រោយ</span>
+                        </div>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="salesChart" class="w-full h-full"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Side Stats & Low Stock -->
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                        <h3 class="font-bold text-slate-800 text-base">ស្ថិតិសង្ខេបស្តុកទំនិញ</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                                <span class="text-sm font-medium text-slate-600">មុខទំនិញសរុប</span>
+                                <span class="font-bold text-slate-800 font-sans text-base" id="stat-total-items-count">0</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                                <span class="text-sm font-medium text-slate-600">ចំនួនខោអាវសរុបក្នុងស្តុក</span>
+                                <span class="font-bold text-slate-800 font-sans text-base" id="stat-total-qty-count">0</span>
+                            </div>
+                        </div>
+
+                        <!-- Low Stock Alert Box -->
+                        <div>
+                            <div class="flex items-center gap-2 mb-3">
+                                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                                <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">ទំនិញជិតអស់ពីស្តុក (&le; 5)</h4>
+                            </div>
+                            <div class="space-y-2 max-h-44 overflow-y-auto" id="low-stock-list">
+                                <!-- Generated Dynamic Low Stock List -->
+                                <p class="text-xs text-slate-400 text-center py-4">គ្មានទំនិញខ្វះខាតក្នុងស្តុកទេ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions table -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800 text-base">ប្រតិបត្តិការលក់ថ្មីៗ</h3>
+                        <button onclick="switchTab('history')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline">មើលទាំងអស់</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-100 text-slate-400 text-xs font-semibold uppercase">
+                                    <th class="py-3 px-4">កាលបរិច្ឆេទ</th>
+                                    <th class="py-3 px-4">លេខវិក្កយបត្រ</th>
+                                    <th class="py-3 px-4">មុខទំនិញ</th>
+                                    <th class="py-3 px-4 text-right">តម្លៃលក់សរុប</th>
+                                    <th class="py-3 px-4 text-right">តម្លៃដើមសរុប</th>
+                                    <th class="py-3 px-4 text-right">ចំណេញ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-sales-tbody" class="text-sm divide-y divide-slate-50">
+                                <!-- Dynamic recent sales content -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: POS Tab Content -->
+            <section id="tab-pos" class="hidden p-6 flex-1 flex flex-col lg:flex-row gap-6 overflow-hidden h-[calc(100vh-65px)]">
+                <!-- Products Grid Left Column -->
+                <div class="flex-1 flex flex-col gap-4 overflow-hidden h-full">
+                    <!-- Search & Filter Bar -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="pos-search" oninput="filterPOSProducts()" placeholder="ស្វែងរកតាមឈ្មោះ ឬលេខកូដខោអាវ..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                        </div>
+                        <div class="flex gap-2">
+                            <select id="pos-category-filter" onchange="filterPOSProducts()" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="all">ប្រភេទទាំងអស់</option>
+                                <option value="អាវ">អាវ (T-Shirts/Shirts)</option>
+                                <option value="ខោ">ខោ (Pants/Jeans)</option>
+                                <option value="រ៉ូប">រ៉ូប/សំពត់</option>
+                                <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Products Grid Container -->
+                    <div class="flex-1 overflow-y-auto pr-1">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="pos-products-grid">
+                            <!-- Dynamic Cards generated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cart Right Column -->
+                <div class="w-full lg:w-96 bg-white border border-slate-200 shadow-lg rounded-2xl flex flex-col overflow-hidden h-full">
+                    <!-- Cart Title Header -->
+                    <div class="p-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-cart-shopping text-indigo-600"></i>
+                            <span class="font-bold text-slate-800 text-sm">កន្ត្រកទំនិញលក់ចេញ</span>
+                        </div>
+                        <button onclick="clearCart()" class="text-xs font-semibold text-red-500 hover:text-red-700 hover:underline">លុបទាំងអស់</button>
+                    </div>
+
+                    <!-- Cart Item List -->
+                    <div class="flex-1 overflow-y-auto p-4 space-y-3" id="cart-items-container">
+                        <!-- Dynamic Cart items -->
+                        <div class="h-full flex flex-col items-center justify-center text-slate-400 space-y-2 py-20">
+                            <i class="fa-solid fa-basket-shopping text-4xl"></i>
+                            <span class="text-xs font-medium">មិនទាន់មានទំនិញក្នុងកន្ត្រកទេ</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Profit & Totals Summary Area -->
+                    <div class="p-4 border-t border-slate-100 bg-slate-50 space-y-3">
+                        <!-- Potential Profit Indicator -->
+                        <div class="bg-emerald-50 border border-emerald-100 p-2.5 rounded-xl flex items-center justify-between">
+                            <div class="flex items-center gap-2 text-emerald-700">
+                                <i class="fa-solid fa-circle-dollar-to-slot"></i>
+                                <span class="text-xs font-bold">ប្រាក់ចំណេញរំពឹងទុក៖</span>
+                            </div>
+                            <span class="font-bold text-sm text-emerald-600 font-sans" id="cart-potential-profit">$0.00</span>
+                        </div>
+
+                        <!-- Calculations Details -->
+                        <div class="space-y-1.5 text-xs text-slate-600">
+                            <div class="flex justify-between">
+                                <span>ថ្លៃដើមសរុប (Cost)</span>
+                                <span class="font-sans font-semibold" id="cart-total-cost">$0.00</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>ការបញ្ចុះតម្លៃ (Discount $)</span>
+                                <input type="number" id="cart-discount" value="0" min="0" step="0.1" oninput="calculateCartTotals()" class="w-16 text-right bg-white border border-slate-200 rounded px-1.5 py-0.5 text-xs font-sans focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                            </div>
+                        </div>
+
+                        <!-- Grand Total -->
+                        <div class="flex items-center justify-between border-t border-slate-200 pt-2 text-slate-800">
+                            <span class="font-bold text-sm">តម្លៃលក់សរុប (Total)</span>
+                            <span class="font-bold text-lg text-indigo-600 font-sans" id="cart-grand-total">$0.00</span>
+                        </div>
+
+                        <!-- Checkout Button -->
+                        <button onclick="checkoutSale()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-xl font-bold transition duration-200 flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+                            <i class="fa-solid fa-print"></i>
+                            <span>កាត់ស្តុក និងចេញវិក្កយបត្រ</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: Inventory Content -->
+            <section id="tab-inventory" class="hidden p-6 space-y-6">
+                <!-- Action bar -->
+                <div class="flex flex-col sm:flex-row items-center justify-between bg-white p-4 rounded-2xl border border-slate-100 shadow-sm gap-4">
+                    <div class="relative w-full sm:w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="inventory-search" oninput="filterInventory()" placeholder="ស្វែងរកតាមឈ្មោះ ឬលេខកូដខោអាវ..." class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto">
+                        <button onclick="openProductModal()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>បន្ថែមខោអាវថ្មី</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Products Table -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-slate-500 text-xs font-bold uppercase">
+                                    <th class="py-4 px-6">ទំនិញ</th>
+                                    <th class="py-4 px-6">ប្រភេទ</th>
+                                    <th class="py-4 px-6 text-center">ចំនួនក្នុងស្តុក</th>
+                                    <th class="py-4 px-6 text-right">តម្លៃដើម (Cost)</th>
+                                    <th class="py-4 px-6 text-right">តម្លៃលក់ (Price)</th>
+                                    <th class="py-4 px-6 text-right">ចំណេញ/ឯកតា</th>
+                                    <th class="py-4 px-6 text-center">សកម្មភាព</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventory-tbody" class="text-sm divide-y divide-slate-100">
+                                <!-- Dynamic inventory data -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: Sales History Content -->
+            <section id="tab-history" class="hidden p-6 space-y-6">
+                <!-- Filter Section -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <h3 class="font-bold text-slate-800 text-base">ប្រវត្តិលក់ទំនិញទាំងអស់</h3>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="clearAllSalesHistory()" class="text-xs text-red-500 hover:text-red-700 font-bold border border-red-200 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 transition duration-150">
+                            <i class="fa-solid fa-trash-can mr-1"></i> លុបប្រវត្តិទាំងអស់
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sales History List -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-slate-500 text-xs font-bold uppercase">
+                                    <th class="py-4 px-6">កាលបរិច្ឆេទ</th>
+                                    <th class="py-4 px-6">លេខវិក្កយបត្រ</th>
+                                    <th class="py-4 px-6">មុខទំនិញ</th>
+                                    <th class="py-4 px-6 text-right">ថ្លៃដើមសរុប</th>
+                                    <th class="py-4 px-6 text-right">តម្លៃលក់សរុប</th>
+                                    <th class="py-4 px-6 text-right">ចំណេញ</th>
+                                    <th class="py-4 px-6 text-center">សកម្មភាព</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-tbody" class="text-sm divide-y divide-slate-100">
+                                <!-- Dynamic history list -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: Product Add/Edit Modal Form -->
+    <div id="product-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 max-w-md w-full mx-4 overflow-hidden transform scale-95 transition-transform duration-300">
+            <!-- Modal Header -->
+            <div class="p-5 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+                <h3 id="modal-title" class="font-bold text-slate-800 text-base">បន្ថែមខោអាវថ្មី</h3>
+                <button onclick="closeProductModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <!-- Modal Body -->
+            <form id="product-form" onsubmit="handleProductSubmit(event)" class="p-5 space-y-4">
+                <input type="hidden" id="product-id-field">
+                
+                <!-- Product Name -->
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">ឈ្មោះខោអាវ</label>
+                    <input type="text" id="p-name" required placeholder="ឧ. អាវយឺតដៃខ្លីលំដាប់ A" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                </div>
+
+                <!-- Product Category & Code -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">ប្រភេទ</label>
+                        <select id="p-category" required class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                            <option value="អាវ">អាវ</option>
+                            <option value="ខោ">ខោ</option>
+                            <option value="រ៉ូប">រ៉ូប/សំពត់</option>
+                            <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">កូដទំនិញ (បាកូដ)</label>
+                        <input type="text" id="p-code" required placeholder="ឧ. CLO-001" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm">
+                    </div>
+                </div>
+
+                <!-- Quantities & Cost/Price info -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">ចំនួនស្តុក</label>
+                        <input type="number" id="p-stock" required min="0" placeholder="10" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-sans">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">តម្លៃដើម ($)</label>
+                        <input type="number" id="p-cost" required min="0" step="0.01" placeholder="4.50" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-sans">
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">តម្លៃលក់ ($)</label>
+                        <input type="number" id="p-price" required min="0" step="0.01" placeholder="8.00" class="w-full px-3 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm font-sans">
+                    </div>
+                </div>
+
+                <!-- Footer Action Buttons -->
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition duration-150">បោះបង់</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition duration-150">រក្សាទុក</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Receipt Summary Modal -->
+    <div id="receipt-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-100 max-w-sm w-full mx-4 overflow-hidden transform scale-95 transition-transform duration-300">
+            <!-- Receipt Header -->
+            <div class="p-6 text-center border-b border-slate-100 space-y-1 bg-slate-50">
+                <div class="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto text-xl mb-2">
+                    <i class="fa-solid fa-receipt"></i>
+                </div>
+                <h3 class="font-bold text-slate-800 text-lg leading-tight">វិក្កយបត្រទូទាត់ប្រាក់</h3>
+                <p class="text-xs text-slate-400">ហាងលក់ខោអាវទំនើប</p>
+                <p class="text-[10px] text-slate-400 font-sans" id="receipt-id">Invoice #: INV-0000</p>
+                <p class="text-[10px] text-slate-500 font-medium pt-1">អ្នកគិតលុយ៖ <span class="font-bold">ឡឹក វតី</span></p>
+            </div>
+            
+            <!-- Receipt Items List -->
+            <div class="p-6 space-y-4 max-h-60 overflow-y-auto" id="receipt-items-list">
+                <!-- Dynamic Items -->
+            </div>
+
+            <!-- Receipt Totals -->
+            <div class="px-6 pb-6 pt-4 border-t border-dashed border-slate-200 space-y-2 text-sm">
+                <div class="flex justify-between text-slate-500">
+                    <span>សរុបដើមទុន (Cost)</span>
+                    <span class="font-sans" id="receipt-cost">$0.00</span>
+                </div>
+                <div class="flex justify-between text-slate-500">
+                    <span>បញ្ចុះតម្លៃ (Discount)</span>
+                    <span class="font-sans" id="receipt-discount">-$0.00</span>
+                </div>
+                <div class="flex justify-between text-base font-bold text-slate-800 pt-1 border-t border-slate-100">
+                    <span>ប្រាក់លក់បានសរុប</span>
+                    <span class="font-sans text-indigo-600" id="receipt-total">$0.00</span>
+                </div>
+                <!-- Net Profit indicator in receipt -->
+                <div class="bg-indigo-50 border border-indigo-100 p-2.5 rounded-xl flex items-center justify-between text-xs mt-3">
+                    <span class="font-bold text-indigo-700">ប្រាក់ចំណេញសុទ្ធពីការលក់នេះ៖</span>
+                    <span class="font-bold text-indigo-600 font-sans" id="receipt-profit">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Close and Done button -->
+            <div class="p-4 bg-slate-50 border-t border-slate-100 flex justify-center">
+                <button onclick="closeReceiptModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-xl font-bold text-sm transition duration-150">
+                    រួចរាល់
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logic JavaScript Section -->
+    <script>
+        // Sample initial clothing products data
+        const defaultProducts = [
+            { id: "1", name: "អាវយឺតដៃខ្លី Unisex", category: "អាវ", code: "TSH-001", stock: 24, cost: 3.50, price: 6.50 },
+            { id: "2", name: "ខោខូវប៊យ ជើងវែងបុរស", category: "ខោ", code: "JNS-022", stock: 15, cost: 8.00, price: 15.00 },
+            { id: "3", name: "រ៉ូបផ្កាកូនក្រមុំ សាច់ទន់", category: "រ៉ូប", code: "DRS-043", stock: 8, cost: 12.00, price: 22.00 },
+            { id: "4", name: "អាវធំ បុរសលំដាប់ប្រណីត", category: "អាវ", code: "BZR-091", stock: 4, cost: 15.00, price: 30.00 },
+            { id: "5", name: "ខោខើងខ្លី បែបកីឡា", category: "ខោ", code: "SRT-008", stock: 3, cost: 2.00, price: 4.50 },
+            { id: "6", name: "សំពត់យឺត ខ្លីនារី", category: "រ៉ូប", code: "SKT-015", stock: 12, cost: 4.00, price: 9.00 }
+        ];
+
+        // Sample initial sales transactions data
+        const defaultSales = [
+            { 
+                id: "INV-1001", 
+                date: "2026-07-01 10:14", 
+                items: [
+                    { name: "អាវយឺតដៃខ្លី Unisex", qty: 2, cost: 3.50, price: 6.50 },
+                    { name: "ខោខូវប៊យ ជើងវែងបុរស", qty: 1, cost: 8.00, price: 15.00 }
+                ],
+                totalCost: 15.00,
+                totalRevenue: 28.00,
+                totalProfit: 13.00,
+                discount: 0.00
+            },
+            { 
+                id: "INV-1002", 
+                date: "2026-07-02 14:32", 
+                items: [
+                    { name: "រ៉ូបផ្កាកូនក្រមុំ សាច់ទន់", qty: 1, cost: 12.00, price: 22.00 }
+                ],
+                totalCost: 12.00,
+                totalRevenue: 20.00,
+                totalProfit: 8.00,
+                discount: 2.00
+            }
+        ];
+
+        // State variables
+        let products = [];
+        let sales = [];
+        let cart = [];
+        let currentTab = 'dashboard';
+        let salesChart = null;
+
+        // Initialize App on Window Load
+        window.onload = function() {
+            // Load state from localStorage or defaults
+            products = JSON.parse(localStorage.getItem('cloth_products')) || defaultProducts;
+            sales = JSON.parse(localStorage.getItem('cloth_sales')) || defaultSales;
+
+            // Set current date
+            const today = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date-el').innerText = today.toLocaleDateString('km-KH', options);
+
+            // Render Views
+            renderDashboard();
+            renderPOSProducts();
+            renderInventoryTable();
+            renderSalesHistory();
+
+            // Setup chart
+            initChart();
+        }
+
+        // Save states to Local Storage
+        function saveState() {
+            localStorage.setItem('cloth_products', JSON.stringify(products));
+            localStorage.setItem('cloth_sales', JSON.stringify(sales));
+        }
+
+        // Toggle view tabs
+        function switchTab(tabId) {
+            currentTab = tabId;
+            
+            // Hide all tabs
+            document.getElementById('tab-dashboard').classList.add('hidden');
+            document.getElementById('tab-pos').classList.add('hidden');
+            document.getElementById('tab-inventory').classList.add('hidden');
+            document.getElementById('tab-history').classList.add('hidden');
+
+            // Show current tab
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            // Update Page Title
+            const titles = {
+                dashboard: "ផ្ទាំងគ្រប់គ្រងទិន្នន័យទូទៅ",
+                pos: "កន្លែងលក់ចេញ (POS Terminal)",
+                inventory: "គ្រប់គ្រងស្តុកខោអាវ",
+                history: "ប្រវត្តិនៃការលក់ចេញ និងប្រាក់ចំណេញ"
+            };
+            document.getElementById('page-title').innerText = titles[tabId];
+
+            // Update Navigation active states
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-left text-sm font-medium hover:bg-slate-800 hover:text-white";
+            });
+            
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) {
+                activeNav.className = "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 text-left text-sm font-medium bg-indigo-600 text-white";
+            }
+
+            // Perform specific updates per tab
+            if (tabId === 'dashboard') {
+                renderDashboard();
+                updateChartData();
+            } else if (tabId === 'pos') {
+                renderPOSProducts();
+                renderCart();
+            } else if (tabId === 'inventory') {
+                renderInventoryTable();
+            } else if (tabId === 'history') {
+                renderSalesHistory();
+            }
+        }
+
+        // Mobile Menu Toggling
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Toast Notifications
+        function showToast(title, message) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-title').innerText = title;
+            document.getElementById('toast-message').innerText = message;
+            
+            box.classList.remove('translate-x-80', 'opacity-0');
+            box.classList.add('translate-x-0', 'opacity-100');
+            
+            setTimeout(() => {
+                box.classList.add('translate-x-80', 'opacity-0');
+                box.classList.remove('translate-x-0', 'opacity-100');
+            }, 3000);
+        }
+
+        // Render Dashboard Stats & Reports
+        function renderDashboard() {
+            // Calculate Stock Metrics
+            let totalCapitalInStock = 0;
+            let totalItems = products.length;
+            let totalQty = 0;
+            
+            products.forEach(p => {
+                totalCapitalInStock += p.cost * p.stock;
+                totalQty += Number(p.stock);
+            });
+
+            // Calculate Sales Metrics
+            let totalRevenue = 0;
+            let totalCostSold = 0;
+            let totalProfit = 0;
+
+            sales.forEach(s => {
+                totalRevenue += s.totalRevenue;
+                totalCostSold += s.totalCost;
+                totalProfit += s.totalProfit;
+            });
+
+            // Calculate profit margin percentage
+            let marginPercent = totalRevenue > 0 ? ((totalProfit / totalRevenue) * 100).toFixed(1) : 0;
+
+            // Update UI elements
+            document.getElementById('stat-total-capital').innerText = `$${totalCapitalInStock.toFixed(2)}`;
+            document.getElementById('stat-total-sales').innerText = `$${totalRevenue.toFixed(2)}`;
+            document.getElementById('stat-total-cost').innerText = `$${totalCostSold.toFixed(2)}`;
+            document.getElementById('stat-total-profit').innerText = `$${totalProfit.toFixed(2)}`;
+            document.getElementById('stat-profit-margin').innerText = `កម្រិតចំណេញ៖ ${marginPercent}%`;
+            
+            document.getElementById('stat-total-items-count').innerText = totalItems;
+            document.getElementById('stat-total-qty-count').innerText = totalQty;
+
+            // Low Stock Items (stock <= 5)
+            const lowStockList = document.getElementById('low-stock-list');
+            const lowStockItems = products.filter(p => p.stock <= 5);
+            
+            if (lowStockItems.length === 0) {
+                lowStockList.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">គ្មានទំនិញខ្វះខាតក្នុងស្តុកទេ</p>`;
+            } else {
+                lowStockList.innerHTML = lowStockItems.map(p => `
+                    <div class="flex items-center justify-between p-2.5 bg-red-50/50 hover:bg-red-50 border border-red-100 rounded-xl transition-all duration-150">
+                        <div class="overflow-hidden">
+                            <p class="text-xs font-bold text-slate-800 truncate">${p.name}</p>
+                            <span class="text-[10px] text-slate-400 font-sans">${p.code}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-bold text-red-600 bg-red-100 px-2 py-1 rounded-md font-sans">${p.stock} ក្នុងស្តុក</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render Recent Sales Table
+            const recentSalesTbody = document.getElementById('recent-sales-tbody');
+            const sortedSales = [...sales].reverse().slice(0, 5); // Latest 5
+
+            if (sortedSales.length === 0) {
+                recentSalesTbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-slate-400 text-xs">មិនទាន់មានការលក់ទំនិញនៅឡើយទេ</td>
+                    </tr>
+                `;
+            } else {
+                recentSalesTbody.innerHTML = sortedSales.map(s => {
+                    const itemNames = s.items.map(item => `${item.name} x${item.qty}`).join(', ');
+                    return `
+                        <tr class="hover:bg-slate-50 transition duration-100">
+                            <td class="py-3 px-4 font-sans text-xs text-slate-500">${s.date}</td>
+                            <td class="py-3 px-4 font-sans font-bold text-slate-700">${s.id}</td>
+                            <td class="py-3 px-4 text-xs font-medium text-slate-600 truncate max-w-[200px]">${itemNames}</td>
+                            <td class="py-3 px-4 text-right font-sans font-bold text-slate-800">$${s.totalRevenue.toFixed(2)}</td>
+                            <td class="py-3 px-4 text-right font-sans text-slate-500">$${s.totalCost.toFixed(2)}</td>
+                            <td class="py-3 px-4 text-right font-sans font-bold text-emerald-600">+$${s.totalProfit.toFixed(2)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Initialize Chart.js
+        function initChart() {
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            
+            // Collect last 6 sales for trend
+            const salesLabels = [];
+            const revenueData = [];
+            const profitData = [];
+
+            // Group sales by day/date for visual representation
+            const lastSales = sales.slice(-6);
+            lastSales.forEach(s => {
+                salesLabels.push(s.id);
+                revenueData.push(s.totalRevenue);
+                profitData.push(s.totalProfit);
+            });
+
+            salesChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: salesLabels,
+                    datasets: [
+                        {
+                            label: 'លក់ចេញសរុប (Revenue)',
+                            data: revenueData,
+                            backgroundColor: 'rgba(79, 70, 229, 0.85)', // Indigo
+                            borderRadius: 6,
+                            borderWidth: 0
+                        },
+                        {
+                            label: 'ប្រាក់ចំណេញ (Profit)',
+                            data: profitData,
+                            backgroundColor: 'rgba(16, 185, 129, 0.85)', // Emerald
+                            borderRadius: 6,
+                            borderWidth: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    family: 'Kantumruy Pro'
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: '#f1f5f9'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update Chart data on updates
+        function updateChartData() {
+            if (!salesChart) return;
+            const salesLabels = [];
+            const revenueData = [];
+            const profitData = [];
+
+            const lastSales = sales.slice(-6);
+            lastSales.forEach(s => {
+                salesLabels.push(s.id);
+                revenueData.push(s.totalRevenue);
+                profitData.push(s.totalProfit);
+            });
+
+            salesChart.data.labels = salesLabels;
+            salesChart.data.datasets[0].data = revenueData;
+            salesChart.data.datasets[1].data = profitData;
+            salesChart.update();
+        }
+
+        // Render Products in POS View
+        function renderPOSProducts() {
+            const grid = document.getElementById('pos-products-grid');
+            const searchVal = document.getElementById('pos-search').value.toLowerCase();
+            const catVal = document.getElementById('pos-category-filter').value;
+
+            // Filter
+            const filtered = products.filter(p => {
+                const matchesSearch = p.name.toLowerCase().includes(searchVal) || p.code.toLowerCase().includes(searchVal);
+                const matchesCat = catVal === 'all' || p.category === catVal;
+                return matchesSearch && matchesCat;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center text-slate-400 space-y-2">
+                        <i class="fa-solid fa-shirt text-4xl opacity-50"></i>
+                        <p class="text-sm font-medium">រកមិនឃើញខោអាវដែលស្វែងរកទេ</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const isOutOfStock = p.stock <= 0;
+                
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col justify-between transition duration-200 hover:shadow-md ${isOutOfStock ? 'opacity-65' : ''}">
+                        <!-- Visual Product Area (Colored Category Badges) -->
+                        <div class="p-4 bg-slate-50 flex items-center justify-center relative min-h-24">
+                            <span class="absolute top-2 left-2 text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-md">${p.category}</span>
+                            <span class="absolute top-2 right-2 text-[10px] font-sans font-semibold text-slate-400">${p.code}</span>
+                            <i class="fa-solid fa-shirt text-4xl text-indigo-400"></i>
+                        </div>
+
+                        <!-- Info Area -->
+                        <div class="p-4 space-y-2">
+                            <h4 class="font-bold text-slate-800 text-xs truncate leading-tight">${p.name}</h4>
+                            
+                            <!-- Cost & Retail price comparison visual -->
+                            <div class="flex items-center justify-between text-xs">
+                                <div>
+                                    <span class="text-[10px] text-slate-400 block">លក់ចេញ</span>
+                                    <span class="font-bold text-indigo-600 font-sans text-sm">$${p.price.toFixed(2)}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[10px] text-slate-400 block">ចំណេញ/ឯកតា</span>
+                                    <span class="font-bold text-emerald-600 font-sans text-xs">+$${(p.price - p.cost).toFixed(2)}</span>
+                                </div>
+                            </div>
+
+                            <!-- Stock Indicator & Add button -->
+                            <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+                                <span class="text-[11px] font-semibold font-sans ${p.stock <= 5 ? 'text-red-500' : 'text-slate-500'}">
+                                    ស្តុក៖ ${p.stock}
+                                </span>
+                                ${isOutOfStock ? 
+                                    `<button disabled class="bg-slate-100 text-slate-400 px-2.5 py-1 text-xs rounded-lg font-bold cursor-not-allowed">អស់</button>` :
+                                    `<button onclick="addToCart('${p.id}')" class="bg-indigo-50 hover:bg-indigo-600 hover:text-white text-indigo-600 px-2.5 py-1 text-xs rounded-lg font-bold transition duration-150 flex items-center gap-1">
+                                        <i class="fa-solid fa-plus text-[10px]"></i> បន្ថែម
+                                    </button>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Filter trigger
+        function filterPOSProducts() {
+            renderPOSProducts();
+        }
+
+        // Add to Cart Logic
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            // Check stock limitations
+            const existingCartItem = cart.find(item => item.id === productId);
+            const currentQty = existingCartItem ? existingCartItem.qty : 0;
+
+            if (currentQty >= product.stock) {
+                showToast("បញ្ហាខ្វះស្តុក", `សោកស្តាយ! ទំនិញនេះមានក្នុងស្តុកតែ ${product.stock} ប៉ុណ្ណោះ។`);
+                return;
+            }
+
+            if (existingCartItem) {
+                existingCartItem.qty += 1;
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    category: product.category,
+                    code: product.code,
+                    cost: product.cost,
+                    price: product.price,
+                    qty: 1
+                });
+            }
+
+            showToast("បានបញ្ចូលកន្ត្រក", `បន្ថែម ${product.name} ទៅក្នុងកន្ត្រក។`);
+            renderCart();
+        }
+
+        // Update Qty in Cart
+        function updateCartQty(id, value) {
+            const item = cart.find(item => item.id === id);
+            const product = products.find(p => p.id === id);
+            if (!item || !product) return;
+
+            const newQty = parseInt(value);
+            if (isNaN(newQty) || newQty <= 0) {
+                removeFromCart(id);
+                return;
+            }
+
+            if (newQty > product.stock) {
+                showToast("បញ្ហាខ្វះស្តុក", `មិនអាចបន្ថែមលើសពី ${product.stock} បានទេ។`);
+                item.qty = product.stock;
+            } else {
+                item.qty = newQty;
+            }
+
+            renderCart();
+        }
+
+        // Remove from Cart
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            renderCart();
+        }
+
+        // Clear all cart items
+        function clearCart() {
+            cart = [];
+            document.getElementById('cart-discount').value = "0";
+            renderCart();
+        }
+
+        // Calculate and Render Cart Summary (Live profit)
+        function calculateCartTotals() {
+            let totalCost = 0;
+            let totalSellingPrice = 0;
+
+            cart.forEach(item => {
+                totalCost += item.cost * item.qty;
+                totalSellingPrice += item.price * item.qty;
+            });
+
+            // Read Discount
+            const discountField = document.getElementById('cart-discount');
+            let discount = parseFloat(discountField.value) || 0;
+            if (discount < 0) {
+                discount = 0;
+                discountField.value = "0";
+            }
+            if (discount > totalSellingPrice) {
+                discount = totalSellingPrice;
+                discountField.value = totalSellingPrice.toFixed(2);
+            }
+
+            const grandTotal = totalSellingPrice - discount;
+            const potentialProfit = grandTotal - totalCost;
+
+            document.getElementById('cart-total-cost').innerText = `$${totalCost.toFixed(2)}`;
+            document.getElementById('cart-grand-total').innerText = `$${grandTotal.toFixed(2)}`;
+            
+            // Render potential profit (and color red if negative/loss)
+            const profitEl = document.getElementById('cart-potential-profit');
+            profitEl.innerText = `$${potentialProfit.toFixed(2)}`;
+            if (potentialProfit < 0) {
+                profitEl.className = "font-bold text-sm text-red-600 font-sans";
+            } else {
+                profitEl.className = "font-bold text-sm text-emerald-600 font-sans";
+            }
+
+            return { totalCost, totalSellingPrice, discount, grandTotal, potentialProfit };
+        }
+
+        // Render Cart UI List
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-slate-400 space-y-2 py-20">
+                        <i class="fa-solid fa-basket-shopping text-4xl opacity-50"></i>
+                        <span class="text-xs font-medium">មិនទាន់មានទំនិញក្នុងកន្ត្រកទេ</span>
+                    </div>
+                `;
+                calculateCartTotals();
+                return;
+            }
+
+            container.innerHTML = cart.map(item => {
+                return `
+                    <div class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-xl">
+                        <div class="overflow-hidden flex-1">
+                            <h5 class="text-xs font-bold text-slate-800 truncate leading-tight">${item.name}</h5>
+                            <span class="text-[10px] font-sans font-bold text-indigo-600">$${item.price.toFixed(2)} / ឯកតា</span>
+                        </div>
+                        
+                        <!-- Control actions -->
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center border border-slate-200 rounded-lg bg-white overflow-hidden">
+                                <button onclick="updateCartQty('${item.id}', ${item.qty - 1})" class="px-2 py-0.5 text-xs text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-minus"></i></button>
+                                <input type="text" onchange="updateCartQty('${item.id}', this.value)" value="${item.qty}" class="w-8 text-center text-xs font-bold font-sans focus:outline-none border-x border-slate-200">
+                                <button onclick="updateCartQty('${item.id}', ${item.qty + 1})" class="px-2 py-0.5 text-xs text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                            <button onclick="removeFromCart('${item.id}')" class="text-slate-400 hover:text-red-500 px-1 py-1"><i class="fa-solid fa-trash-can text-sm"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            calculateCartTotals();
+        }
+
+        // POS Checkout Transaction Logic
+        function checkoutSale() {
+            if (cart.length === 0) {
+                showToast("កន្ត្រកទទេ", "សូមជ្រើសរើសខោអាវយ៉ាងតិច ១ មុខដើម្បីលក់ចេញ។");
+                return;
+            }
+
+            // Calculate totals
+            const totals = calculateCartTotals();
+
+            // Deduct Stocks
+            let errorOccurred = false;
+            cart.forEach(cartItem => {
+                const product = products.find(p => p.id === cartItem.id);
+                if (product) {
+                    if (product.stock < cartItem.qty) {
+                        errorOccurred = true;
+                        showToast("បញ្ហាខ្វះស្តុក", `ទំនិញ ${product.name} មានក្នុងស្តុកមិនគ្រប់គ្រាន់សម្រាប់ការលក់នេះទេ!`);
+                    }
+                }
+            });
+
+            if (errorOccurred) return;
+
+            // Apply stock deductions
+            cart.forEach(cartItem => {
+                const product = products.find(p => p.id === cartItem.id);
+                if (product) {
+                    product.stock -= cartItem.qty;
+                }
+            });
+
+            // Generate Invoice ID (format: INV-100X)
+            const nextInvoiceNum = sales.length > 0 ? parseInt(sales[sales.length - 1].id.split('-')[1]) + 1 : 1001;
+            const invoiceId = `INV-${nextInvoiceNum}`;
+
+            // Get Date
+            const now = new Date();
+            const dateStr = now.toISOString().slice(0, 10) + " " + now.toTimeString().slice(0, 5);
+
+            // Record Sale
+            const newSale = {
+                id: invoiceId,
+                date: dateStr,
+                items: [...cart],
+                totalCost: totals.totalCost,
+                totalRevenue: totals.grandTotal,
+                totalProfit: totals.potentialProfit,
+                discount: totals.discount
+            };
+
+            sales.push(newSale);
+            saveState();
+
+            // Open Invoice Details receipt modal
+            openReceiptModal(newSale);
+
+            // Clear Cart
+            cart = [];
+            document.getElementById('cart-discount').value = "0";
+
+            showToast("លក់ចេញជោគជ័យ!", `បានបង្កើតវិក្កយបត្រ ${invoiceId} និងកាត់ស្តុកប្រកបដោយជោគជ័យ។`);
+        }
+
+        // Open Receipt Modal UI
+        function openReceiptModal(sale) {
+            const modal = document.getElementById('receipt-modal');
+            
+            // Set fields
+            document.getElementById('receipt-id').innerText = `Invoice #: ${sale.id}`;
+            document.getElementById('receipt-cost').innerText = `$${sale.totalCost.toFixed(2)}`;
+            document.getElementById('receipt-discount').innerText = `-$${sale.discount.toFixed(2)}`;
+            document.getElementById('receipt-total').innerText = `$${sale.totalRevenue.toFixed(2)}`;
+            
+            const profitEl = document.getElementById('receipt-profit');
+            profitEl.innerText = `$${sale.totalProfit.toFixed(2)}`;
+            if (sale.totalProfit < 0) {
+                profitEl.className = "font-bold text-red-600 font-sans";
+            } else {
+                profitEl.className = "font-bold text-emerald-600 font-sans";
+            }
+
+            // Render details
+            const itemsList = document.getElementById('receipt-items-list');
+            itemsList.innerHTML = sale.items.map(item => `
+                <div class="flex items-center justify-between text-xs border-b border-slate-50 pb-2">
+                    <div class="overflow-hidden flex-1 pr-4">
+                        <p class="font-bold text-slate-800 truncate">${item.name}</p>
+                        <span class="text-slate-400 text-[10px] font-sans">$${item.price.toFixed(2)} x ${item.qty}</span>
+                    </div>
+                    <span class="font-bold text-slate-700 font-sans">$${(item.price * item.qty).toFixed(2)}</span>
+                </div>
+            `).join('');
+
+            // Animations open
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('div').classList.remove('scale-95');
+                modal.querySelector('div').classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeReceiptModal() {
+            const modal = document.getElementById('receipt-modal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.remove('scale-100');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                // Switch back to POS and refresh UI lists
+                switchTab('pos');
+            }, 300);
+        }
+
+        // Render Inventory Table
+        function renderInventoryTable() {
+            const tbody = document.getElementById('inventory-tbody');
+            const searchVal = document.getElementById('inventory-search').value.toLowerCase();
+
+            // Filter
+            const filtered = products.filter(p => {
+                return p.name.toLowerCase().includes(searchVal) || p.code.toLowerCase().includes(searchVal) || p.category.toLowerCase().includes(searchVal);
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 text-center text-slate-400 text-xs">មិនមានទំនិញក្នុងស្តុកដែលត្រូវនឹងការស្វែងរករបស់អ្នកឡើយ</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => {
+                const profitPerUnit = p.price - p.cost;
+                const lowStockClass = p.stock <= 5 ? "bg-red-50 text-red-600 border border-red-100" : "bg-slate-50 text-slate-700";
+                
+                return `
+                    <tr class="hover:bg-slate-50/50 transition duration-150">
+                        <!-- Product Info Column -->
+                        <td class="py-4 px-6 flex items-center gap-3">
+                            <div class="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-indigo-500">
+                                <i class="fa-solid fa-shirt text-lg"></i>
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-slate-800 text-xs leading-tight">${p.name}</h5>
+                                <span class="text-[10px] font-sans font-semibold text-slate-400">${p.code}</span>
+                            </div>
+                        </td>
+                        <!-- Category Column -->
+                        <td class="py-4 px-6">
+                            <span class="text-xs bg-indigo-50 text-indigo-600 px-2.5 py-1 rounded-full font-semibold">${p.category}</span>
+                        </td>
+                        <!-- Stock Qty Column -->
+                        <td class="py-4 px-6 text-center">
+                            <span class="text-xs font-bold font-sans px-2.5 py-1 rounded-lg ${lowStockClass}">
+                                ${p.stock}
+                            </span>
+                        </td>
+                        <!-- Cost Column -->
+                        <td class="py-4 px-6 text-right font-sans font-semibold text-slate-600">
+                            $${p.cost.toFixed(2)}
+                        </td>
+                        <!-- Price Column -->
+                        <td class="py-4 px-6 text-right font-sans font-bold text-slate-800">
+                            $${p.price.toFixed(2)}
+                        </td>
+                        <!-- Profit Margin Column -->
+                        <td class="py-4 px-6 text-right">
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg font-sans">
+                                +$${profitPerUnit.toFixed(2)}
+                            </span>
+                        </td>
+                        <!-- Actions Column -->
+                        <td class="py-4 px-6 text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <button onclick="openProductModal('${p.id}')" class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="កែសម្រួល">
+                                    <i class="fa-solid fa-pen text-sm"></i>
+                                </button>
+                                <button onclick="deleteProduct('${p.id}')" class="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition" title="លុបចោល">
+                                    <i class="fa-solid fa-trash-can text-sm"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterInventory() {
+            renderInventoryTable();
+        }
+
+        // Open Add/Edit Product Modal Dialog
+        function openProductModal(id = null) {
+            const modal = document.getElementById('product-modal');
+            const title = document.getElementById('modal-title');
+            const form = document.getElementById('product-form');
+
+            form.reset();
+            document.getElementById('product-id-field').value = "";
+
+            if (id) {
+                // Edit Mode
+                const p = products.find(prod => prod.id === id);
+                if (p) {
+                    title.innerText = "កែសម្រួលព័ត៌មានខោអាវ";
+                    document.getElementById('product-id-field').value = p.id;
+                    document.getElementById('p-name').value = p.name;
+                    document.getElementById('p-category').value = p.category;
+                    document.getElementById('p-code').value = p.code;
+                    document.getElementById('p-stock').value = p.stock;
+                    document.getElementById('p-cost').value = p.cost;
+                    document.getElementById('p-price').value = p.price;
+                }
+            } else {
+                // Add Mode
+                title.innerText = "បន្ថែមខោអាវថ្មី";
+                // Generate default code
+                const nextCodeNum = products.length + 1;
+                document.getElementById('p-code').value = `CLO-0${nextCodeNum}`;
+            }
+
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('div').classList.remove('scale-95');
+                modal.querySelector('div').classList.add('scale-100');
+            }, 10);
+        }
+
+        // Close Add/Edit Modal
+        function closeProductModal() {
+            const modal = document.getElementById('product-modal');
+            modal.classList.add('opacity-0');
+            modal.querySelector('div').classList.remove('scale-100');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Submit product add/edit form
+        function handleProductSubmit(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('product-id-field').value;
+            const name = document.getElementById('p-name').value;
+            const category = document.getElementById('p-category').value;
+            const code = document.getElementById('p-code').value;
+            const stock = parseInt(document.getElementById('p-stock').value);
+            const cost = parseFloat(document.getElementById('p-cost').value);
+            const price = parseFloat(document.getElementById('p-price').value);
+
+            if (cost >= price) {
+                showToast("បញ្ហាតម្លៃ", "ការព្រមាន៖ តម្លៃលក់មិនគួរទាបជាង ឬស្មើតម្លៃដើមទេ!");
+            }
+
+            if (id) {
+                // Edit operation
+                const index = products.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    products[index] = { id, name, category, code, stock, cost, price };
+                    showToast("បានកែសម្រួល", `បានកែប្រែព័ត៌មានទំនិញ ${name} រួចរាល់។`);
+                }
+            } else {
+                // Add operation
+                const newId = crypto.randomUUID();
+                products.push({ id: newId, name, category, code, stock, cost, price });
+                showToast("បានបន្ថែម", `បានបន្ថែមទំនិញ ${name} ថ្មីចូលស្តុក។`);
+            }
+
+            saveState();
+            closeProductModal();
+            renderInventoryTable();
+        }
+
+        // Delete Product logic (with visual modal alternative instead of native confirm)
+        function deleteProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            // Custom UI dialog approach instead of native confirm
+            const deleteConfirmed = confirm(`តើអ្នកពិតជាចង់លុបទំនិញ "${product.name}" ចេញពីប្រព័ន្ធស្តុកមែនទេ?`);
+            if (deleteConfirmed) {
+                products = products.filter(p => p.id !== id);
+                saveState();
+                renderInventoryTable();
+                showToast("បានលុបទំនិញ", `បានលុបទំនិញពីស្តុករួចរាល់។`);
+            }
+        }
+
+        // Render Sales History View
+        function renderSalesHistory() {
+            const tbody = document.getElementById('history-tbody');
+
+            if (sales.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-10 text-center text-slate-400 text-xs">មិនទាន់មានប្រវត្តិនៃការលក់ចេញនៅឡើយទេ</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            // Reverse for latest first
+            const sortedSales = [...sales].reverse();
+
+            tbody.innerHTML = sortedSales.map(s => {
+                const itemDetails = s.items.map(i => `${i.name} (${i.qty})`).join(', ');
+                return `
+                    <tr class="hover:bg-slate-50 transition duration-150">
+                        <td class="py-4 px-6 font-sans text-xs text-slate-500">${s.date}</td>
+                        <td class="py-4 px-6 font-sans font-bold text-slate-800">${s.id}</td>
+                        <td class="py-4 px-6 text-xs text-slate-600 truncate max-w-xs" title="${itemDetails}">
+                            ${itemDetails}
+                        </td>
+                        <td class="py-4 px-6 text-right font-sans text-slate-500">
+                            $${s.totalCost.toFixed(2)}
+                        </td>
+                        <td class="py-4 px-6 text-right font-sans font-bold text-slate-800">
+                            $${s.totalRevenue.toFixed(2)}
+                            ${s.discount > 0 ? `<span class="block text-[10px] text-amber-500">ចុះថ្លៃ -$${s.discount.toFixed(2)}</span>` : ''}
+                        </td>
+                        <td class="py-4 px-6 text-right">
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg font-sans">
+                                +$${s.totalProfit.toFixed(2)}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6 text-center">
+                            <button onclick='openReceiptModal(${JSON.stringify(s)})' class="p-1.5 text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="មើលវិក្កយបត្រ">
+                                <i class="fa-solid fa-receipt text-sm"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Clear All Sales History
+        function clearAllSalesHistory() {
+            const isConfirmed = confirm("តើអ្នកពិតជាចង់លុបប្រវត្តិនៃការលក់ទាំងអស់មែនទេ? (ទិន្នន័យប្រាក់ចំណេញនឹងត្រូវកំណត់មកសូន្យឡើងវិញ)");
+            if (isConfirmed) {
+                sales = [];
+                saveState();
+                renderSalesHistory();
+                showToast("បានលុបប្រវត្តិ", "រាល់ប្រវត្តិនៃការលក់ត្រូវបានលុបចេញពីប្រព័ន្ធ។");
+            }
+        }
+    </script>
+</body>
+</html>
